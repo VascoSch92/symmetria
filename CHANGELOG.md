@@ -22,6 +22,10 @@ The version is represented by three digits: a.b.c.
 
 ## Unreleased
 
+FEATURE:
+- `symmetria.generators.random`: added the `sattolo` and `sorting` algorithms for the generation of
+random permutations, available both in `random_permutation` and `random_generator`
+
 ## \[1.0.0\] - 2025-09-25
 
 ENHANCEMENT:

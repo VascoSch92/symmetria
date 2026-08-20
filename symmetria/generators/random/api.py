@@ -4,9 +4,13 @@ from typing import Final, Callable, Generator
 from symmetria import Permutation
 from symmetria.generators._validators import _check_degree_parameter, _check_algorithm_parameter
 from symmetria.generators.random._algorithms import (
+    _sattolo_cycle,
     _random_shuffle,
+    _sorting_method,
     _fisher_yates_shuffle,
+    _sattolo_cycle_generator,
     _random_shuffle_generator,
+    _sorting_method_generator,
     _fisher_yates_shuffle_generator,
 )
 
@@ -16,10 +20,14 @@ _SUPPORTED_ALGORITHM: Final[dict[str, dict[str, Callable]]] = {
     "random": {
         "random": _random_shuffle,
         "fisher-yates": _fisher_yates_shuffle,
+        "sattolo": _sattolo_cycle,
+        "sorting": _sorting_method,
     },
     "generator": {
         "random": _random_shuffle_generator,
         "fisher-yates": _fisher_yates_shuffle_generator,
+        "sattolo": _sattolo_cycle_generator,
+        "sorting": _sorting_method_generator,
     },
 }
 
@@ -85,10 +93,8 @@ def random_permutation(degree: int, algorithm: str = "random") -> Permutation:
 
 def _relevant_random_permutation(algorithm: str, degree: int) -> Permutation:
     """Private method to pick the correct algorithm to generate the permutation."""
-    if algorithm == "random":
-        return _random_shuffle(permutation=list(range(1, degree + 1)))
-    elif algorithm == "fisher-yates":
-        return _fisher_yates_shuffle(permutation=list(range(1, degree + 1)))
+    if algorithm in _SUPPORTED_ALGORITHM["random"]:
+        return _SUPPORTED_ALGORITHM["random"][algorithm](permutation=list(range(1, degree + 1)))
     raise NotImplementedError(
         f"Algorithm '{algorithm}' is not supported yet.\n"
         f"Supported algorithms are {', '.join(_SUPPORTED_ALGORITHM['random'].keys())}"
