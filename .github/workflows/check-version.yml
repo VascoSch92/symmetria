@@ -1,0 +1,29 @@
+name: check-version
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Check version consistency
+        run: |
+          PYPROJECT_VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
+          INIT_VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' symmetria/__init__.py)
+          TAG_NAME="${{ github.event.release.tag_name }}"
+          TAG_VERSION="${TAG_NAME#v}"
+
+          echo "pyproject.toml version: ${PYPROJECT_VERSION}"
+          echo "__init__.py version: ${INIT_VERSION}"
+          echo "Release tag version: ${TAG_VERSION}"
+
+          if [[ "${PYPROJECT_VERSION}" != "${TAG_VERSION}" || "${INIT_VERSION}" != "${TAG_VERSION}" ]]; then
+            echo "Error: version mismatch between pyproject.toml, symmetria/__init__.py, and the release tag."
+            exit 1
+          fi
+
+          echo "All versions match: ${TAG_VERSION}"
